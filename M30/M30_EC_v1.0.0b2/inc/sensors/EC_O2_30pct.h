@@ -77,7 +77,7 @@
 #define SENSOR_NOMINAL_MV_PER_UNIT  SENSOR_TBD   // mV per %
 // O2 zero is done in N2, where the cell may legitimately read ~0 mV.
 #define SENSOR_FAULT_ON_0MV         0
-// Normal air is 20.9 % (DEV simulator background, DEMO range).
+// Normal air is 20.9 % (DEV simulator background).
 #define SENSOR_AMBIENT_VALUE        20.9f
 // Alarms: "High" = enrichment (reading ABOVE setpoint), "Low" = deficiency
 // (reading BELOW setpoint). Previously both lists alarmed only when the

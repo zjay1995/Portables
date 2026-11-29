@@ -62,8 +62,6 @@ using namespace std;
 
 #if BUILD_MODE == BUILD_DEV
   #warning "DEV build: detector is SIMULATED - not for field use"
-#elif BUILD_MODE == BUILD_DEMO
-  #warning "DEMO build: reading is RANDOM - not for field use"
 #endif
 #define FW_BUILD    (__DATE__ " " __TIME__)
 

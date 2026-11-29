@@ -192,14 +192,8 @@ void SSD1306RunMenuRenderer::render(Menu* menu)
   //   FAULT - detector reads 0 mV or the ADC input is railed (no valid signal)
   //   CAL?  - no span calibration stored yet, so the ppm value is meaningless
   //   OVER  - valid reading above the sensor's over-range limit
-#if BUILD_MODE == BUILD_DEMO
-  // DEMO: synthetic reading, no sensor or calibration to check.
-  const bool sensorFault   = false;
-  const bool notCalibrated = false;
-#else
   const bool sensorFault  = m_dataSource->isSensorFault();
   const bool notCalibrated = !sensorFault && !m_gasManager->isCalibrated();
-#endif
   const char* readingStatus = nullptr;
   if (sensorFault)                          readingStatus = "FAULT";
   else if (notCalibrated)                   readingStatus = "CAL?";
@@ -211,7 +205,7 @@ void SSD1306RunMenuRenderer::render(Menu* menu)
   // Gas name (center top)
   m_display->setTextAlignment(TEXT_ALIGN_CENTER);
   // DEV builds are tagged "<gas> SIM" here (widest, "CH3SH SIM", is 55 px and
-  // fits between the clock and "B 100%"); DEMO is tagged in the footer.
+  // fits between the clock and "B 100%").
   // Either way a non-real reading is never mistaken for a live measurement.
   if (BUILD_MODE_TAG[0] != '\0')
     m_display->drawString(60, 0, selectedGas.getName() + " " + BUILD_MODE_TAG);  // shifted left to clear "B 100%"
@@ -296,8 +290,6 @@ void SSD1306RunMenuRenderer::render(Menu* menu)
   m_display->drawLine(0, 49, 128, 49);
 #if SHOW_RAW_MV_ON_RUN
   m_display->drawString(70, 51, String(String(m_dataSource->getRawMiliVolts()) + "mV"));
-#elif defined(BUILD_FOOTER_TAG)
-  m_display->drawString(70, 51, BUILD_FOOTER_TAG);   // DEMO marker
 #endif
 
   // Display alarm status indicators at bottom

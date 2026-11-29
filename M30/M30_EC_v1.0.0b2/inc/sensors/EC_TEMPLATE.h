@@ -71,5 +71,3 @@
 // #define SENSOR_PEL_FALLING     1
 // #define SENSOR_SENS_MIN_RATIO  0.30f          // span sensitivity window vs nominal
 // #define SENSOR_SENS_MAX_RATIO  3.00f
-// #define SENSOR_DEMO_MIN        0.0f           // DEMO build reading range
-// #define SENSOR_DEMO_MAX        1.0f

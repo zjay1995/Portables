@@ -8,7 +8,7 @@ One firmware for the M30 portable detector with any of **21 electrochemical
 (EC) / LEL / O2 sensors**. Which sensor, which build mode and the version
 number are all set in **one file: `BuildConfig.h`**.
 
-> **Status:** compiled and tested on a PC (all 21 sensors × 3 build modes),
+> **Status:** compiled and tested on a PC (all 21 sensors × PROD/DEV),
 > **not yet verified on a real unit**. After flashing, **recalibrate**
 > (Cal Zero, then span).
 
@@ -19,7 +19,7 @@ number are all set in **one file: `BuildConfig.h`**.
 1. Open `M30_EC_v1.0.0b2.ino` in the Arduino IDE (ESP32 board).
 2. Open the `BuildConfig.h` tab and set:
    - **Section 1** `SENSOR_PROFILE` — the fitted sensor (table in §5).
-   - **Section 2** `BUILD_MODE` — `BUILD_PROD`, `BUILD_DEV` or `BUILD_DEMO` (§4).
+   - **Section 2** `BUILD_MODE` — `BUILD_PROD` or `BUILD_DEV` (§4).
 3. Compile and upload.
 4. On the unit: **DOWN → Cal Zero** (zero air), choose the cal gas value,
    **Cal Gas** (span gas), wait for a stable reading each time, press **S**.
@@ -84,9 +84,9 @@ defaults and shows `CAL?` instead of using wrong calibration numbers.
 |---|---|---|---|
 | `BUILD_PROD` | units that ship | real sensor | normal, no mV |
 | `BUILD_DEV` | bench testing without a sensor | simulated sensor (follows the cal screens, random gas events) | `<gas> SIM`, detector mV in footer |
-| `BUILD_DEMO` | trade shows | random value in the sensor's demo range | `DEMO` in footer |
 
-DEV and DEMO builds print a compile warning — never ship them.
+DEV builds print a compile warning — never ship them. Any other
+`BUILD_MODE` value (including the removed `BUILD_DEMO`) stops the build.
 
 **DEV serial / Bluetooth commands:** `SIM AUTO` (automatic profile),
 `SIM PPM <x>` (hold a concentration), `SIM NOGAS` / `SIM GAS` (operator forgot
@@ -173,6 +173,10 @@ alarms), `OVER` = above range (still alarms).
 
 ### 1.0.0-beta.2 — 2026-11-26
 
+- **DEMO build mode removed** (random-reading trade-show mode). Build modes
+  are now PROD and DEV only; `BUILD_PROD`/`BUILD_DEV` are numbered from 1 so
+  a leftover `BUILD_DEMO` or a typo stops the build instead of silently
+  building PROD.
 - `CHANGELOG.md` became the master manual + change log and was renamed
   `README.md` (GitHub shows it on the folder page).
 - Every code file starts with a PID Analyzers banner: logo, file, one-line

@@ -19,7 +19,7 @@
 // =============================================================================
 // M30-EC build configuration — the only file to edit before compiling.
 //   1. SENSOR_PROFILE : which gas sensor is fitted
-//   2. BUILD_MODE     : PROD / DEV / DEMO
+//   2. BUILD_MODE     : PROD / DEV
 //   3. Feature switches (rollback)
 //   4. Firmware version — change only when releasing
 // =============================================================================
@@ -50,36 +50,30 @@
 //                simulated (see SensorSimulator.h) so zero/span calibration,
 //                alarms, logging and FAULT / CAL? / OVER behave as in the
 //                field. Run screen shows "SIM"; serial accepts SIM commands.
-//   BUILD_DEMO : trade-show demo. Run screen shows a random reading in the
-//                profile's demo range (CH2O 50 ppm: 0.00-0.30 ppm); no sensor
-//                or calibration needed.
 //
-// Never ship a DEV or DEMO build: the gas reading is not real.
+// Never ship a DEV build: the gas reading is not real.
+// (DEMO mode was removed in 1.0.0-beta.2.)
 // =============================================================================
 
-#define BUILD_PROD 0
-#define BUILD_DEV  1
-#define BUILD_DEMO 2
+// Numbered from 1: an unknown or misspelled name counts as 0 in #if and
+// stops the build below instead of silently building PROD.
+#define BUILD_PROD 1
+#define BUILD_DEV  2
 
 #ifndef BUILD_MODE
-  #define BUILD_MODE  BUILD_PROD      // <-- BUILD_PROD | BUILD_DEV | BUILD_DEMO
+  #define BUILD_MODE  BUILD_PROD      // <-- BUILD_PROD | BUILD_DEV
 #endif
 
 #if BUILD_MODE == BUILD_DEV
   #define BUILD_MODE_TAG      "SIM"     // shown next to the gas name
   #define FW_MODE_NAME        "DEV"
   #define SHOW_RAW_MV_ON_RUN  1
-#elif BUILD_MODE == BUILD_DEMO
-  #define BUILD_MODE_TAG      ""        // header has no room for "CH3SH DEMO"...
-  #define BUILD_FOOTER_TAG    "DEMO"    // ...so DEMO is shown where DEV shows the mV
-  #define FW_MODE_NAME        "DEMO"
-  #define SHOW_RAW_MV_ON_RUN  0
 #elif BUILD_MODE == BUILD_PROD
   #define BUILD_MODE_TAG      ""
   #define FW_MODE_NAME        "PROD"
   #define SHOW_RAW_MV_ON_RUN  0
 #else
-  #error "BuildConfig.h: BUILD_MODE must be BUILD_PROD, BUILD_DEV or BUILD_DEMO"
+  #error "BuildConfig.h: BUILD_MODE must be BUILD_PROD or BUILD_DEV (DEMO was removed in 1.0.0-beta.2)"
 #endif
 
 // =============================================================================

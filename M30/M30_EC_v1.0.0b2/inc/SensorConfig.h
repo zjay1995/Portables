@@ -168,7 +168,7 @@
   #define SENSOR_FAULT_ON_0MV  1
 #endif
 
-// Normal clean-air reading (O2: 20.9 %). Used by the DEV simulator and DEMO.
+// Normal clean-air reading (O2: 20.9 %). Used by the DEV simulator.
 #ifndef SENSOR_AMBIENT_VALUE
   #define SENSOR_AMBIENT_VALUE  0.0f
 #endif
@@ -186,15 +186,6 @@
 #endif
 #ifndef SENSOR_PEL_FALLING
   #define SENSOR_PEL_FALLING   0
-#endif
-
-// DEMO build reading range (random within it). Plain C++ expressions: the
-// preprocessor cannot compare floating-point values such as 20.9f.
-#ifndef SENSOR_DEMO_MIN
-  #define SENSOR_DEMO_MIN  ((SENSOR_AMBIENT_VALUE) > 0 ? (SENSOR_AMBIENT_VALUE) - 0.005f * SENSOR_RANGE_FS : 0.0f)
-#endif
-#ifndef SENSOR_DEMO_MAX                                   // CH2O 50 ppm -> 0.00-0.30
-  #define SENSOR_DEMO_MAX  ((SENSOR_AMBIENT_VALUE) > 0 ? (SENSOR_AMBIENT_VALUE) + 0.005f * SENSOR_RANGE_FS : 0.006f * SENSOR_RANGE_FS)
 #endif
 
 // Extra gas slots (multi-gas builds); single-gas profiles may omit them.
