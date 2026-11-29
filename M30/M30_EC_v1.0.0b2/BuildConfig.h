@@ -126,7 +126,7 @@
 //   PATCH  bug fix only, settings kept.
 //   -beta.N  not yet verified on hardware; drop it (FW_PRERELEASE 0) for a
 //            release, and tag the commit  m30-ec-vMAJOR.MINOR.PATCH.
-// Every version gets a section in CHANGELOG.md.
+// Every version gets a section in README.md (Change history).
 // The folder and sketch carry the version too: rename BOTH when bumping
 // (Arduino requires the .ino to match the folder), e.g.
 //   M30/M30_EC_v1.0.0b2/M30_EC_v1.0.0b2.ino   (1.0.0-beta.2)

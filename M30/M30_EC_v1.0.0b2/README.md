@@ -31,7 +31,7 @@ number are all set in **one file: `BuildConfig.h`**.
 M30/M30_EC_v1.0.0b2/
   M30_EC_v1.0.0b2.ino   main sketch
   BuildConfig.h         THE settings file (sensor, mode, switches, version)
-  CHANGELOG.md          this file
+  README.md             this file (manual + change history)
   *.cpp                 menus/screens, EEPROM settings, logging, globals
   inc/                  internal headers (calibration, ADC, buttons, menus, simulator)
   inc/sensors/          one profile per sensor + EC_TEMPLATE.h
@@ -173,6 +173,8 @@ alarms), `OVER` = above range (still alarms).
 
 ### 1.0.0-beta.2 — 2026-11-26
 
+- `CHANGELOG.md` became the master manual + change log and was renamed
+  `README.md` (GitHub shows it on the folder page).
 - Every code file starts with a PID Analyzers banner: logo, file, one-line
   description, author (Jason Wang), copyright.
 - Removed unused headers: `CalManager.h`, `Gas.h`, `WebServer.h`,

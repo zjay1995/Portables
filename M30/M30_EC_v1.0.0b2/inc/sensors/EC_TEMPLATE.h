@@ -25,7 +25,7 @@
 //      (never reuse or renumber IDs; they are stored in each unit's EEPROM)
 //      and an #elif that includes the new file.
 //   3. Add the name to the list in BuildConfig.h (sketch folder), select it, build.
-//   4. Bump MINOR in BuildConfig.h (section 4) and note it in CHANGELOG.md.
+//   4. Bump MINOR in BuildConfig.h (section 4) and note it in README.md.
 //
 // Sensor type : [Electrochemical / pellistor / ...]
 // Part number : [manufacturer + part]
