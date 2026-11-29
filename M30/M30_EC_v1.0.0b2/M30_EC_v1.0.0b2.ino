@@ -53,7 +53,7 @@ using namespace std;
 
 // Sensor, build mode and version number: BuildConfig.h (next to this file).
 // FW_VERSION: full identity for serial / Bluetooth, e.g.
-//   "M30-EC v1.0.0-beta.1 PROD EC_CH2O_50PPM board VerK (2026-11-26)"
+//   "M30-EC v1.0.0-beta.2 PROD EC_CH2O_50PPM board M30-01-REV K (2026-11-26)"
 // FW_SHORT / FW_BOOT: sized for the 128 px display.
 #define FW_VERSION  FW_PRODUCT " v" FW_VERSION_TEXT " " FW_MODE_NAME " " SENSOR_PROFILE_NAME \
                     " board " FW_BOARD " (" FW_RELEASE_DATE ")"

@@ -128,7 +128,7 @@
 // Use  git mv  so history follows the files.
 
 #define FW_PRODUCT        "M30-EC"
-#define FW_BOARD          "VerK"          // hardware revision
+#define FW_BOARD          "M30-01-REV K"  // PCB this firmware is built for
 #define FW_VERSION_MAJOR  1
 #define FW_VERSION_MINOR  0
 #define FW_VERSION_PATCH  0

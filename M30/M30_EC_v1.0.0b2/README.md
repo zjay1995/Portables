@@ -1,6 +1,6 @@
 # M30-EC Gas Detector Firmware — README & change log
 
-PID Analyzers · Author: Jason Wang · Board: VerK
+PID Analyzers · Author: Jason Wang · PCB: **M30-01-REV K**
 **Current version: 1.0.0-beta.2** (2026-11-26) · branch `claude/m30-ec-v1.0.0`
 (not yet merged into `main`)
 
@@ -55,7 +55,7 @@ hardware. Example: `1.0.0-beta.2` = second test build of version 1.0.0.
 |---|---|
 | Boot "SYSTEM CHECK" screen | `M30-EC v1.0.0-b2 PROD` |
 | Info screen | `FW: v1.0.0-b2 PROD` |
-| Serial / Bluetooth at power-up | `M30-EC v1.0.0-beta.2 PROD EC_CH2O_50PPM board VerK (2026-11-26)` |
+| Serial / Bluetooth at power-up | `M30-EC v1.0.0-beta.2 PROD EC_CH2O_50PPM board M30-01-REV K (2026-11-26)` |
 | Folder and sketch name | `M30_EC_v1.0.0b2` |
 
 **How to release a new version**
@@ -173,6 +173,8 @@ alarms), `OVER` = above range (still alarms).
 
 ### 1.0.0-beta.2 — 2026-11-26
 
+- PCB named **M30-01-REV K** (was "VerK") in the firmware identity and
+  this README.
 - **DEMO build mode removed** (random-reading trade-show mode). Build modes
   are now PROD and DEV only; `BUILD_PROD`/`BUILD_DEV` are numbered from 1 so
   a leftover `BUILD_DEMO` or a typo stops the build instead of silently
