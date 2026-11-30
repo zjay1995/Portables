@@ -1,7 +1,6 @@
 #pragma once
 #include <Arduino.h>
 
-class SleepTimer;
 class GasManager;
 class ParamChangeListener;
 

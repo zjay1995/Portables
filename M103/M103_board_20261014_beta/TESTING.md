@@ -18,7 +18,7 @@ Run in order. Check each box on pass.
 - mV matches meter on amp output (was ~33% low before).
 
 ## T3 — Menu [ ]
-- DOWN cycles: Library → Range → High Alarm → PEL → Log Set → Log Interval → Hour → Minute → Unit → Power-Off → Cal Info → run.
+- DOWN cycles: Library → Range → High Alarm → PEL → Log Set → Log Interval → Hour → Minute → Unit → Cal Info → run.
 - RIGHT cycles values. S saves ("VALUE SAVED") and advances.
 
 ## T4 — Range [ ]
@@ -42,10 +42,8 @@ Run in order. Check each box on pass.
 - ppb: reading ×1000, label `ppb`.
 - Back to ppm. Power cycle. Kept.
 
-## T8 — Auto power-off [ ]
-- Set 5 min. Leave idle. Unit sleeps at 5 min.
-- Unit powers fully off (IO 25 goes HIGH). Power switch turns it back on.
-- Set Continuous. Stays on.
+## T8 — Power switch [ ]
+- Switch turns the unit on and off. Leave on 30+ min untouched: stays on.
 
 ## T9 — Calibration [ ]
 - RIGHT from run → ZERO. Apply zero gas.

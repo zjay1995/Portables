@@ -117,18 +117,14 @@ class Keyboard : ButtonPressListener
 	unsigned long m_buttonDownTotalMillis;
 	unsigned long m_buttonRightTotalMillis;
 	unsigned long m_buttonSTotalMillis;
-    unsigned long m_buttonOnTotalMillis;
 
 	ButtonPressDetector* m_buttonDownDetector;
 	ButtonPressDetector* m_buttonSDetector;
 	ButtonPressDetector* m_buttonRightDetector;
-    ButtonPressDetector* m_buttonOnDetector;
 
-    std::function<void()> m_onCalibrationComboPressed;
 	std::function<void()> m_onDownPressed;
 	std::function<void()> m_onSPressed;
 	std::function<void()> m_onRightPressed;
-    std::function<void()> m_onOnPressed;
 
 public:
 
@@ -137,17 +133,14 @@ public:
 		m_buttonDownDetector = new DigitalReadSingleButtonPressDetector(c_BUTTON_DOWN_PIN);
 		m_buttonSDetector = new DigitalReadSingleButtonPressDetector(c_BUTTON_S_PIN);
 		m_buttonRightDetector = new DigitalReadSingleButtonPressDetector(c_BUTTON_RIGHT_PIN);
-        m_buttonOnDetector = new DigitalReadSingleButtonPressDetector(c_BUTTON_ON_PIN);
 
         m_buttonDownDetector->addListener(this);
 		m_buttonSDetector->addListener(this);
 		m_buttonRightDetector->addListener(this);
-        m_buttonOnDetector->addListener(this);
 
         m_buttonDownTotalMillis = 0;
 		m_buttonRightTotalMillis = 0;
 		m_buttonSTotalMillis = 0;
-        m_buttonOnTotalMillis = 0;
 
     }
 
@@ -156,9 +149,7 @@ public:
 	void addOnDownPressedFctor(const std::function<void()>& f) { m_onDownPressed = f; }
 	void addOnSPressedFctor(const std::function<void()>& f) { m_onSPressed = f; }
 	void addOnRightPressedFctor(const std::function<void()>& f) { m_onRightPressed = f; }
-    void addOnOnPressedFctor(const std::function<void()>& f) { m_onOnPressed = f; }
 
-    void addOnCalibrationComboPressedFctor(const std::function<void()>& f) { m_onCalibrationComboPressed = f; }
 
 	void onButtonPressUp(int pinNum, unsigned long pressDuration)
 	{
@@ -166,7 +157,6 @@ public:
 		if(m_buttonDownTotalMillis != 0) arr += "1"; else arr += "0";
 		if(m_buttonSTotalMillis != 0) arr += "1"; else arr += "0";
 		if(m_buttonRightTotalMillis != 0) arr += "1"; else arr += "0";
-        if(m_buttonOnTotalMillis != 0) arr += "1"; else arr += "0";
 
         Serial.println("Press duration for pinNum:" + String(pinNum) + " duration: " + String(pressDuration) + " " + arr);
 
@@ -218,30 +208,11 @@ public:
 			m_buttonSTotalMillis = 0;
 			return;
 		}
-        else if(m_buttonOnDetector->getPinNum() == pinNum)
-        {
-            m_buttonOnTotalMillis = pressDuration;
-
-            if(
-                    pressDuration > c_BUTTON_SINGLE_CLICK_HOLD_DURATION &&
-                    pressDuration < c_BUTTON_SINGLE_CLICK_HOLD_DURATION + 200
-                    )
-            {
-                m_onOnPressed();
-            }else if(m_buttonOnTotalMillis > c_BUTTON_COMBO_CLICK_HOLD_DURATION && m_buttonOnTotalMillis < c_BUTTON_COMBO_CLICK_HOLD_DURATION + 2000)
-            {
-                m_onCalibrationComboPressed();
-                Serial.println("Calibration combo pressed");
-            }
-
-            m_buttonOnTotalMillis = 0;
-            return;
-        }
 
 
 
 
-        Serial.println("D:" + String(m_buttonDownTotalMillis) + " S: " + String(m_buttonSTotalMillis) + " R: " + String(m_buttonRightTotalMillis)+ " O: " + String(m_buttonOnTotalMillis));
+        Serial.println("D:" + String(m_buttonDownTotalMillis) + " S: " + String(m_buttonSTotalMillis) + " R: " + String(m_buttonRightTotalMillis));
 
 	}
 
@@ -256,8 +227,6 @@ public:
 			m_buttonRightTotalMillis = 0;
 		if(m_buttonSDetector->getPinNum() == pinNum)
 			m_buttonSTotalMillis = 0;
-        if(m_buttonOnDetector->getPinNum() == pinNum)
-            m_buttonOnTotalMillis = 0;
         m_buttonRightTotalMillis = 0;
         m_buttonDownTotalMillis = 0;
 

@@ -3,7 +3,6 @@
 #include "GasManager.h"
 #include "UnitSet.h"
 #include "MenuRenderer.h"
-#include "SleepTimer.h"
 #include "RangeSet.h"
 #include "AlarmSet.h"
 #include "LowAlarmSet.h"
@@ -31,7 +30,7 @@ public:
     virtual void render() { m_menuRenderer->render(this); }
 };
 
-// ... [Keep GasMenuItem, RunMenuItem, SleepTimerMenuItem, RangeMenuItem, AlarmMenuItem, LowalarmMenuItem, HourMenuItem, MinuteMenuItem, CalvalueMenuItem, OutportMenuItem] ...
+// ... [Keep GasMenuItem, RunMenuItem, RangeMenuItem, AlarmMenuItem, LowalarmMenuItem, HourMenuItem, MinuteMenuItem, CalvalueMenuItem, OutportMenuItem] ...
 // (These standard menus are safe to keep as they were)
 
 class GasMenuItem : public Menu {
@@ -73,14 +72,6 @@ public:
         EEPROM.writeUShort(210, count + 1);
         EEPROM.commit();
     }
-};
-
-class SleepTimerMenuItem : public Menu {
-    SleepTimer* m_sleepTimer;
-    int m_intervalIndex;
-public:
-    SleepTimerMenuItem(String name, String parentName, int intervalIndex, SleepTimer* sleepTimer, MenuRenderer* renderer) : Menu(name, parentName, renderer), m_sleepTimer(sleepTimer), m_intervalIndex(intervalIndex) {}
-    void action() { m_sleepTimer->selectIntervalByIndex(m_intervalIndex); }
 };
 
 class RangeMenuItem : public Menu {

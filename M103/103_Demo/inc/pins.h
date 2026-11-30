@@ -8,7 +8,6 @@
 //
 // Sensor / analog
 //   ALARM      -> IO 2    (digital out, buzzer via MOSFET; needs pull-down)
-//   PWR_OFF    -> IO 25   (digital out, HIGH = cut 3.3 V; needs pull-down)
 //   LAMPOUT    -> IO 16   (digital out, PID UV lamp enable, active-high)
 //   PID_GAIN   -> IO 17   (schematic net only — gain select unused; firmware
 //                          does not drive it, range is display/over-range only)
@@ -25,10 +24,8 @@
 #define BUTTON_S_PIN      21
 
 #define ALARM_PIN         2
-#define PWR_OFF_PIN       25
 #define LAMPOUT_PIN       16
 #define PID_GAIN_PIN      17   // reserved, not driven by firmware
 #define HVON_STATUS_PIN   36
 
 #define BUTTON_SINGLE_CLICK_HOLD_DURATION 250
-#define BUTTON_COMBO_CLICK_HOLD_DURATION 3000

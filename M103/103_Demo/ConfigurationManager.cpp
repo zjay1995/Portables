@@ -2,7 +2,6 @@
 #include <EEPROM.h>
 
 #include "inc/Globals.h"
-#include "inc/SleepTimer.h"
 #include "inc/GasManager.h"
 
 ConfigurationManager::ConfigurationManager()

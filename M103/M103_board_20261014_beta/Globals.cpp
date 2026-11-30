@@ -10,10 +10,8 @@ const char* c_FIRMWARE_VERSION = "10/14/26";
 const uint8_t c_BUTTON_DOWN_PIN = 13;
 const uint8_t c_BUTTON_S_PIN = 21;
 const uint8_t c_BUTTON_RIGHT_PIN = 14;
-const uint8_t c_BUTTON_ON_PIN = 12;
 
 const uint8_t c_BUTTON_SINGLE_CLICK_HOLD_DURATION = 110;
-const uint16_t c_BUTTON_COMBO_CLICK_HOLD_DURATION = 1750;
 
 const char* c_FLASH_LOG_FREQ_PARAM_NAME = "flashLogFreq";
 

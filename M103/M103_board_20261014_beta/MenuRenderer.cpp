@@ -1,7 +1,6 @@
 #include "inc/MenuRenderer.h"
 #include "inc/Menu.h"
 #include "inc/UnitSet.h"
-#include "inc/SleepTimer.h"
 #include "inc/DataSource.h"
 #include "inc/RangeSet.h"
 #include "inc/AlarmSet.h"
@@ -299,14 +298,6 @@ void drawStandardFooter(TFT_eSPI* tft) {
   tft->setTextDatum(BL_DATUM); tft->drawString("MENU",  5, tft->height() - 4);
   tft->setTextDatum(BC_DATUM); tft->drawString("SET",   tft->width() / 2, tft->height() - 4);
   tft->setTextDatum(BR_DATUM); tft->drawString("OPTIONS", tft->width() - 5, tft->height() - 4);
-}
-
-void TFTSleepTimerMenuRenderer::render(Menu* menu) {
-  m_display->setTextColor(TFT_WHITE, TFT_BLACK);
-  drawCenteredString(m_display, "Auto Power-Off", 5, 4);
-  m_display->drawLine(0, 35, m_display->width(), 35, TFT_WHITE);
-  drawCenteredString(m_display, menu->getName(), m_display->height() / 2 - 26, 4, 2);
-  drawStandardFooter(m_display);
 }
 
 void TFTRangeMenuRenderer::render(Menu* menu) {

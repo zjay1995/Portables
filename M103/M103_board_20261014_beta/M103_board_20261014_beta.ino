@@ -12,7 +12,6 @@
 #include "inc/Button.h"
 #include "inc/Menu.h"
 #include "inc/MenuRenderer.h"
-#include "inc/SleepTimer.h"
 #include "inc/RangeSet.h"
 #include "inc/AlarmSet.h"
 #include "inc/LowAlarmSet.h"
@@ -46,7 +45,6 @@ Adafruit_SHT4x sht4x = Adafruit_SHT4x();
 // Initialize TFT
 TFT_eSPI tft = TFT_eSPI(); 
 
-SleepTimer g_sleepTimer;
 Range g_range;
 Alarm g_alarm;
 Lowalarm g_lowalarm;
@@ -70,11 +68,6 @@ void setup() {
   Serial.println("The device started, now you can pair it with bluetooth!");
 
   delay(500);
-
-  // Power-off line (IO 25): HIGH cuts the 3.3 V rail, LOW = stay on.
-  // Board needs a pull-down so it stays LOW through reset and boot.
-  pinMode(PWR_OFF_PIN, OUTPUT);
-  digitalWrite(PWR_OFF_PIN, LOW);
 
   // ALARM relay/buzzer drive (idle low).
   pinMode(ALARM_PIN, OUTPUT);
@@ -245,7 +238,6 @@ void setup() {
   MenuRenderer* gasMenuRenderer = new TFTGasMenuRenderer(&tft);
   TFTRunMenuRenderer* runMenuRenderer = new TFTRunMenuRenderer(&tft, dataSource, &g_gasManager, &g_alarm, &g_lowalarm, &g_range, &g_calvalue, &g_outport, &g_loggingset, &g_loggingtime, &g_unitset);
   g_runRenderer = runMenuRenderer;
-  MenuRenderer* sleepTimerMenuRenderer = new TFTSleepTimerMenuRenderer(&tft, &g_sleepTimer);
   MenuRenderer* rangeMenuRenderer = new TFTRangeMenuRenderer(&tft, &g_range);
   MenuRenderer* alarmMenuRenderer = new TFTAlarmMenuRenderer(&tft, &g_alarm);
   MenuRenderer* lowalarmMenuRenderer = new TFTLowalarmMenuRenderer(&tft, &g_lowalarm);
@@ -268,14 +260,6 @@ void setup() {
   gasMenus.push_back(new GasMenuItem("100", "LIBRARY",  0, &g_gasManager, gasMenuRenderer));
   gasMenus.push_back(new GasMenuItem("1000", "LIBRARY", 1, &g_gasManager, gasMenuRenderer));
   CompositeMenu* libraryMenu = new CompositeMenu("LIBRARY", "Main Menu" , gasMenus);
-
-  vector<Menu*> sleepTimerMenus;
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("5 min", "TIMER",  0, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("1 hour", "TIMER", 1, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("2 hour", "TIMER", 2, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("6 hour", "TIMER", 3, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("Continuous", "TIMER", 4, &g_sleepTimer, sleepTimerMenuRenderer));
-  CompositeMenu* timerMenu = new CompositeMenu("TIMER", "Main Menu" , sleepTimerMenus);
 
   vector<Menu*> rangeMenus;
   rangeMenus.push_back(new RangeMenuItem("5000 ppm", "Range", 0, &g_range, rangeMenuRenderer));
@@ -357,8 +341,8 @@ void setup() {
   CompositeMenu* calresMenu = new CompositeMenu("Cal Result", "Main Menu", calresMenus);
 
   // --- FINAL MENU STRUCTURE ---
-  // Indices 0-11: normal scrollable settings (DOWN cycles through these).
-  // Indices 12-15: calibration sequence, only reachable via RIGHT from run screen.
+  // Indices 0-10: normal scrollable settings (DOWN cycles through these).
+  // Indices 11-14: calibration sequence, only reachable via RIGHT from run screen.
   vector<Menu*> horizontalMenus;
   horizontalMenus.push_back(runMenu);        // 0
   horizontalMenus.push_back(libraryMenu);    // 1
@@ -370,17 +354,16 @@ void setup() {
   horizontalMenus.push_back(hourMenu);       // 7
   horizontalMenus.push_back(minuteMenu);     // 8
   horizontalMenus.push_back(unitMenu);       // 9  Display unit (ppm / ppb / 1117)
-  horizontalMenus.push_back(timerMenu);      // 10 Auto power-off idle time
-  horizontalMenus.push_back(calInfoMenu);    // 11 Cal factors & date (view only)
-  horizontalMenus.push_back(calMenu);        // 12 Cal Step 1: Zero
-  horizontalMenus.push_back(calvalueMenu);   // 13 Cal Step 2: set span gas value
-  horizontalMenus.push_back(calgasMenu);     // 14 Cal Step 3: capture span
-  horizontalMenus.push_back(calresMenu);     // 15 Cal result
+  horizontalMenus.push_back(calInfoMenu);    // 10 Cal factors & date (view only)
+  horizontalMenus.push_back(calMenu);        // 11 Cal Step 1: Zero
+  horizontalMenus.push_back(calvalueMenu);   // 12 Cal Step 2: set span gas value
+  horizontalMenus.push_back(calgasMenu);     // 13 Cal Step 3: capture span
+  horizontalMenus.push_back(calresMenu);     // 14 Cal result
 
   Serial.println("horizontal menu " + String(horizontalMenus.size()));
   CompositeMenu* verticalMenu = new CompositeMenu("Main Menu", "", horizontalMenus);
   g_mainMenu = verticalMenu;
-  g_mainMenu->setNavLimit(12);  // DOWN only cycles indices 0-11; cal zone (12-15) is right-button only
+  g_mainMenu->setNavLimit(11);  // DOWN only cycles indices 0-10; cal zone (11-14) is right-button only
   g_mainMenu->print();
 
   setupButtons();
@@ -434,10 +417,6 @@ void setup() {
     EEPROM.commit();
   }
 
-  int sleepIdx = EEPROM.read(0);
-  if (sleepIdx > 4) sleepIdx = 2;            // factory default: 2 hour auto-off
-  g_sleepTimer.selectIntervalByIndex(sleepIdx);
-
   g_dataLogger.setLoggingConfig(&g_loggingset, &g_loggingtime);
 }
 
@@ -455,13 +434,12 @@ static void showSavedBanner(const char* msg) {
 void setupButtons() {
   Keyboard* keyboard = new Keyboard();
 
-  // DOWN: advance through regular settings (0-11). In cal zone, escape back to run.
+  // DOWN: advance through regular settings (0-10). In cal zone, escape back to run.
   keyboard->addOnDownPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     tft.fillScreen(TFT_BLACK);
     if (g_runRenderer) g_runRenderer->invalidate();
     int idx = g_mainMenu->getCurrentIndex();
-    if (idx >= 12) {
+    if (idx >= 11) {
       g_mainMenu->setCurrentMenu(0);  // escape cal sequence
     } else {
       g_mainMenu->moveToNext();
@@ -470,25 +448,24 @@ void setupButtons() {
 
   // S: save current value, flash confirmation, then advance to next screen.
   keyboard->addOnSPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     int idx = g_mainMenu->getCurrentIndex();
     g_mainMenu->action();
     g_timeSync.initTimeFromRTC();
 
-    if (idx == 0 || idx == 11) {
+    if (idx == 0 || idx == 10) {
       // Run screen: S triggers logging only. CalInfo: view-only, no banner.
       tft.fillScreen(TFT_BLACK);
       if (g_runRenderer) g_runRenderer->invalidate();
-      if (idx == 11) g_mainMenu->moveToNext();  // calInfo → back to run
+      if (idx == 10) g_mainMenu->moveToNext();  // calInfo → back to run
       return;
     }
 
-    showSavedBanner(idx == 14 ? "CAL COMPLETE" : idx == 15 ? "CAL FINISHED" : "VALUE SAVED");
+    showSavedBanner(idx == 13 ? "CAL COMPLETE" : idx == 14 ? "CAL FINISHED" : "VALUE SAVED");
     if (g_runRenderer) g_runRenderer->invalidate();
 
-    if (idx >= 12 && idx < 15) {
+    if (idx >= 11 && idx < 14) {
       g_mainMenu->setCurrentMenu(idx + 1);  // next cal step
-    } else if (idx == 15) {
+    } else if (idx == 14) {
       g_mainMenu->setCurrentMenu(0);        // cal done → back to run
     } else {
       g_mainMenu->moveToNext();             // next regular setting (wraps to run)
@@ -497,21 +474,13 @@ void setupButtons() {
 
   // RIGHT: from run → enter cal sequence. Elsewhere → cycle values within submenu.
   keyboard->addOnRightPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     tft.fillScreen(TFT_BLACK);
     if (g_runRenderer) g_runRenderer->invalidate();
     if (g_mainMenu->getCurrentIndex() == 0) {
-      g_mainMenu->setCurrentMenu(12);  // jump straight to cal Zero (calInfo is menu-only)
+      g_mainMenu->setCurrentMenu(11);  // jump straight to cal Zero (calInfo is menu-only)
     } else {
       ((CompositeMenu*)g_mainMenu->getCurrentMenu())->moveToNext();
     }
-  });
-
-  keyboard->addOnOnPressedFctor([] {
-    g_sleepTimer.powerOff();
-  });
-  keyboard->addOnCalibrationComboPressedFctor([] {
-    g_sleepTimer.powerOff();
   });
 }
 
@@ -585,7 +554,6 @@ static void handleAlarmOutput() {
 
 void loop() {
   ButtonPressDetector::handleTick();
-  g_sleepTimer.handleTick();
   g_dataLogger.handleTick();
   handleAlarmOutput();
   g_mainMenu->render();

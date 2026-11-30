@@ -12,7 +12,6 @@
 #include "inc/Button.h"
 #include "inc/Menu.h"
 #include "inc/MenuRenderer.h"
-#include "inc/SleepTimer.h"
 #include "inc/RangeSet.h"
 #include "inc/AlarmSet.h"
 #include "inc/LowAlarmSet.h"
@@ -51,7 +50,6 @@ Adafruit_SHT4x sht4x = Adafruit_SHT4x();
 // Initialize TFT
 TFT_eSPI tft = TFT_eSPI(); 
 
-SleepTimer g_sleepTimer;
 Range g_range;
 Alarm g_alarm;
 Lowalarm g_lowalarm;
@@ -81,11 +79,6 @@ void setup() {
   Serial.println("The device started, now you can pair it with bluetooth!");
 
   delay(500);
-
-  // Power-off line (IO 25): HIGH cuts the 3.3 V rail, LOW = stay on.
-  // Board needs a pull-down so it stays LOW through reset and boot.
-  pinMode(PWR_OFF_PIN, OUTPUT);
-  digitalWrite(PWR_OFF_PIN, LOW);
 
   // ALARM relay/buzzer drive (idle low).
   pinMode(ALARM_PIN, OUTPUT);
@@ -238,7 +231,6 @@ void setup() {
   MenuRenderer* gasMenuRenderer = new TFTGasMenuRenderer(&tft);
   TFTRunMenuRenderer* runMenuRenderer = new TFTRunMenuRenderer(&tft, dataSource, &g_gasManager, &g_alarm, &g_lowalarm, &g_range, &g_calvalue, &g_outport, &g_loggingset, &g_loggingtime, &g_unitset);
   g_runRenderer = runMenuRenderer;
-  MenuRenderer* sleepTimerMenuRenderer = new TFTSleepTimerMenuRenderer(&tft, &g_sleepTimer);
   MenuRenderer* rangeMenuRenderer = new TFTRangeMenuRenderer(&tft, &g_range);
   MenuRenderer* alarmMenuRenderer = new TFTAlarmMenuRenderer(&tft, &g_alarm);
   MenuRenderer* lowalarmMenuRenderer = new TFTLowalarmMenuRenderer(&tft, &g_lowalarm);
@@ -264,14 +256,6 @@ void setup() {
   gasMenus.push_back(new GasMenuItem("100", "LIBRARY",  0, &g_gasManager, gasMenuRenderer));
   gasMenus.push_back(new GasMenuItem("1000", "LIBRARY", 1, &g_gasManager, gasMenuRenderer));
   CompositeMenu* libraryMenu = new CompositeMenu("LIBRARY", "Main Menu" , gasMenus);
-
-  vector<Menu*> sleepTimerMenus;
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("5", "TIMER",  0, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("60", "TIMER", 1, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("120", "TIMER", 2, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("360", "TIMER", 3, &g_sleepTimer, sleepTimerMenuRenderer));
-  sleepTimerMenus.push_back(new SleepTimerMenuItem("CONTINUOUS", "TIMER", 4, &g_sleepTimer, sleepTimerMenuRenderer));
-  CompositeMenu* timerMenu = new CompositeMenu("TIMER", "Main Menu" , sleepTimerMenus);
 
   vector<Menu*> rangeMenus;
   rangeMenus.push_back(new RangeMenuItem("5000 ppm", "Range", 0, &g_range, rangeMenuRenderer));
@@ -458,7 +442,6 @@ void setupButtons() {
 
   // DOWN: advance through regular settings (0-9). In cal zone, escape back to run.
   keyboard->addOnDownPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     tft.fillScreen(TFT_BLACK);
     if (g_runRenderer) g_runRenderer->invalidate();
     int idx = g_mainMenu->getCurrentIndex();
@@ -471,7 +454,6 @@ void setupButtons() {
 
   // S: save current value, flash confirmation, then advance to next screen.
   keyboard->addOnSPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     int idx = g_mainMenu->getCurrentIndex();
     g_mainMenu->action();
     g_timeSync.initTimeFromRTC();
@@ -498,7 +480,6 @@ void setupButtons() {
 
   // RIGHT: from run → enter cal sequence. Elsewhere → cycle values within submenu.
   keyboard->addOnRightPressedFctor([] {
-    g_sleepTimer.resetIdleCounter();
     tft.fillScreen(TFT_BLACK);
     if (g_runRenderer) g_runRenderer->invalidate();
     if (g_mainMenu->getCurrentIndex() == 0) {
@@ -506,13 +487,6 @@ void setupButtons() {
     } else {
       ((CompositeMenu*)g_mainMenu->getCurrentMenu())->moveToNext();
     }
-  });
-
-  keyboard->addOnOnPressedFctor([] {
-    g_sleepTimer.powerOff();
-  });
-  keyboard->addOnCalibrationComboPressedFctor([] {
-    g_sleepTimer.powerOff();
   });
 }
 
@@ -572,7 +546,6 @@ void clearLogFile() {
 
 void loop() {
   ButtonPressDetector::handleTick();
-  g_sleepTimer.handleTick();
   g_dataLogger.handleTick();
   g_mainMenu->render();
   listenForCode();

@@ -5,7 +5,6 @@
 class Menu;
 class GasManager;
 class DataSource;
-class SleepTimer;
 class Range;
 class Alarm;
 class Lowalarm;
@@ -58,13 +57,6 @@ public:
             : TFTMenuRenderer(display), m_dataSource(dataSource), m_gasManager(gasManager), m_range(range), m_alarm(alarm), m_lowalarm(lowalarm), m_calvalue(calvalue), m_outport(outport), m_loggingset(loggingset), m_loggingtime(loggingtime), m_unitset(unitset) {}
     void render(Menu* menu);
     void invalidate() { m_staticDrawn = false; }
-};
-
-class TFTSleepTimerMenuRenderer : public TFTMenuRenderer {
-    SleepTimer* m_sleepTimer;
-public:
-    TFTSleepTimerMenuRenderer(TFT_eSPI* display, SleepTimer* sleepTimer) : TFTMenuRenderer(display), m_sleepTimer(sleepTimer) {}
-    void render(Menu* menu);
 };
 
 class TFTRangeMenuRenderer : public TFTMenuRenderer {

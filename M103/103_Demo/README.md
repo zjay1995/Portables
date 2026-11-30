@@ -52,11 +52,10 @@ All menus, button logic, splash screen, system check, and screen layouts are **i
 | LAMPOUT | IO 16 | OUTPUT | UV lamp enable, active-high |
 | PID_GAIN | IO 17 | — | Reserved (gain select unused; firmware does not drive it) |
 | HVON_STATUS | IO 36 (SENSOR_VP) | INPUT only | HV stage feedback |
-| PWR_OFF | IO 25 | OUTPUT | HIGH cuts 3.3 V, 10k pull-down |
 | I2C SDA | IO 23 | Bidirectional | Same as HUZZAH32 default |
 | I2C SCL | IO 22 | Bidirectional | Same as HUZZAH32 default |
 
-> **Note:** Buttons, alarm relay, and deep-sleep are wired and functional if the corresponding hardware is attached. For a display-only demo unit they can be left unconnected.
+> **Note:** Buttons and the alarm output are wired and functional if the corresponding hardware is attached. For a display-only demo unit they can be left unconnected.
 
 ### System Check on Startup
 
@@ -78,7 +77,6 @@ All five items are hardcoded to **[ OK ]** in the demo build. The screen shows "
 | LAMPOUT | IO 16 | OUTPUT | UV lamp enable, active-high |
 | PID_GAIN | IO 17 | — | Reserved (gain select unused; firmware does not drive it) |
 | HVON_STATUS | IO 36 (SENSOR_VP) | INPUT only | HV stage feedback |
-| PWR_OFF | IO 25 | OUTPUT | HIGH cuts 3.3 V, 10k pull-down |
 | I2C SDA | IO 23 | Bidirectional | RTC, ADS1115, INA219, SHT4x |
 | I2C SCL | IO 22 | Bidirectional | Same bus |
 
@@ -132,7 +130,6 @@ All five items are hardcoded to **[ OK ]** in the demo build. The screen shows "
 
 | Address | Bytes | Content |
 |---|---|---|
-| 0 | 4 | Timer interval |
 | 4 | 4 | Gas index |
 | 8 | 8 | Gas 1 intercept (double) |
 | 16 | 8 | Gas 1 slope (double) |

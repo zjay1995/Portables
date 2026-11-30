@@ -1,7 +1,7 @@
 # M103 Portable PID Analyzer - Jason Wang
 **FW:** 10/14/26 · **MCU:** ESP32-WROOM-32E · **Display:** 3.5" 320×480 TFT (ILI9488)
 
-Single-gas PID (VOC) analyzer. SPIFFS logging, Bluetooth log retrieval, 3-button keypad + power switch.
+Single-gas PID (VOC) analyzer. SPIFFS logging, Bluetooth log retrieval, 3-button keypad. Power is the hardware switch only (no firmware power-off).
 
 **Build:** Arduino IDE, ESP32 Dev Module, 4MB No OTA (2MB APP/2MB SPIFFS), 240 MHz. See `TESTING.md` for the bench procedure.
 
@@ -17,7 +17,6 @@ Single-gas PID (VOC) analyzer. SPIFFS logging, Bluetooth log retrieval, 3-button
 | LAMPOUT | 16 | out | UV lamp, active-high |
 | PID_GAIN | 17 | — | reserved, not driven |
 | HVON_STATUS | 36 | in only | HV feedback |
-| PWR_OFF | 25 | out | HIGH cuts 3.3 V, 10k pull-down |
 | I2C SDA / SCL | 23 / 22 | — | non-default pins — always `Wire.begin(23, 22)` |
 
 **I2C devices:** PCF8563 RTC @0x51 · ADS1115 @0x48 (PID signal, A0, GAIN_ONE, 0.125 mV/bit) · INA219 @0x40 (battery, only source) · SHT4x @0x44 (T/RH).
@@ -30,7 +29,6 @@ Single-gas PID (VOC) analyzer. SPIFFS logging, Bluetooth log retrieval, 3-button
 
 | Addr | Size | Content |
 |---|---|---|
-| 0 | 4 | Auto power-off index (0=5m 1=1h 2=2h 3=6h 4=cont) |
 | 4 | 4 | Gas index |
 | 8–71 | 8×8 | Intercept/slope doubles, gas 1–4 (8,16 / 24,32 / 40,48 / 56,64) |
 | 72 | 4 | Range index |
@@ -50,18 +48,18 @@ Single-gas PID (VOC) analyzer. SPIFFS logging, Bluetooth log retrieval, 3-button
 ```
  0 Run   1 Gas Library   2 Range   3 High Alarm   4 PEL Alarm
  5 Log Mode   6 Log Interval   7 Hour   8 Minute   9 Unit
-10 Auto Power-Off   11 Cal Info (view only)
-—— navLimit 12 ——
-12 Cal Zero   13 Cal Gas Value   14 Cal Span   15 Cal Result
+10 Cal Info (view only)
+—— navLimit 11 ——
+11 Cal Zero   12 Cal Gas Value   13 Cal Span   14 Cal Result
 ```
 
-| Button | Run (0) | Settings (1–11) | Cal (12–15) |
+| Button | Run (0) | Settings (1–10) | Cal (11–14) |
 |---|---|---|---|
-| DOWN | — | next; wraps 11→0 | abort → run |
+| DOWN | — | next; wraps 10→0 | abort → run |
 | S | manual log | save + advance | save + advance |
-| RIGHT | enter cal (12) | cycle value | cycle value |
+| RIGHT | enter cal (11) | cycle value | cycle value |
 
-Banners: `VALUE SAVED` (settings, cal 12–13) · `CAL COMPLETE` (14) · `CAL FINISHED` (15) · none on run/Cal Info.
+Banners: `VALUE SAVED` (settings, cal 11–12) · `CAL COMPLETE` (13) · `CAL FINISHED` (14) · none on run/Cal Info.
 
 ## Calibration
 
