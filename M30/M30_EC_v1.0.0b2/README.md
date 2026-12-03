@@ -17,34 +17,45 @@ number are all set in **one file: `BuildConfig.h`**.
 ## 1. Quick start
 
 1. Open `M30_EC_v1.0.0b2.ino` in the Arduino IDE and set **Tools** exactly
-   as below (known-good on M30-01-REV K):
-
-   | Tools setting | Value |
-   |---|---|
-   | **ESP32 board package** | **esp32 by Espressif 1.0.3** (Boards Manager) — do **not** update to 2.x/3.x |
-   | Board | ESP32 Dev Module |
-   | Upload Speed | 921600 (try 460800 if upload fails) |
-   | CPU Frequency | 240MHz (WiFi/BT) |
-   | **Flash Frequency** | **40MHz** |
-   | **Flash Mode** | **DIO** |
-   | Flash Size | 4MB (32Mb) |
-   | **Partition Scheme** | **No OTA (2MB APP/2MB SPIFFS)** |
-   | Core Debug Level | None (use "Verbose" when chasing a crash) |
-   | PSRAM | Disabled |
-
-   Flash Mode **QIO** / 80MHz can make the board reboot in a loop right
-   after upload (serial shows `rst:0x3 (SW_RESET)` repeating and the display
-   stays blank) — use DIO / 40MHz. Compile warnings about
-   `EEPROM_GAS_..._TC_OFFSET = 999` are known and harmless.
+   as in **§2 Upload settings**.
 2. Open the `BuildConfig.h` tab and set:
-   - **Section 1** `SENSOR_PROFILE` — the fitted sensor (table in §5).
-   - **Section 2** `BUILD_MODE` — `BUILD_PROD` or `BUILD_DEV` (§4).
+   - **Section 1** `SENSOR_PROFILE` — the fitted sensor (table in §6).
+   - **Section 2** `BUILD_MODE` — `BUILD_PROD` or `BUILD_DEV` (§5).
 3. Compile and upload.
 4. On the unit: **DOWN → Cal Zero** (zero air), choose the cal gas value,
    **Cal Gas** (span gas), wait for a stable reading each time, press **S**.
    Expect `CAL PASSED`.
 
-## 2. Folder layout
+## 2. Upload settings (Arduino IDE → Tools)
+
+Known-good on **M30-01-REV K** (Arduino IDE 1.8). Rows in **bold** are the
+settings that were different on a setup that failed (2026-12-02: uploaded
+fine, then rebooted in a loop with a blank display).
+
+| Setting | ✅ Use this | ❌ Seen on the failing setup |
+|---|---|---|
+| ESP32 board package (Boards Manager) | esp32 by Espressif **1.0.3** — do not update to 2.x/3.x | 1.0.x (exact version not yet confirmed) |
+| Board | ESP32 Dev Module | ESP32 Dev Module |
+| Upload Speed | 921600 (460800 if upload fails) | 921600 |
+| CPU Frequency | 240MHz (WiFi/BT) | 240MHz (WiFi/BT) |
+| **Flash Frequency** | **40MHz** | **80MHz** |
+| **Flash Mode** | **DIO** | **QIO** |
+| Flash Size | 4MB (32Mb) | 4MB (32Mb) |
+| **Partition Scheme** | **No OTA (2MB APP/2MB SPIFFS)** | **Huge APP (3MB No OTA/1MB SPIFFS)** |
+| Core Debug Level | None ("Verbose" when chasing a crash) | None |
+| PSRAM | Disabled | Disabled |
+| Erase All Flash Before Sketch Upload | Enabled once when switching settings, then Disabled | — |
+
+**Symptom of wrong settings:** upload succeeds, then the serial monitor
+repeats `rst:0x3 (SW_RESET),boot:0x13 … entry 0x400806a8` and the display
+stays blank. The firmware's first line (`Firmware: M30-EC v…`) never
+appears, so the board resets before the firmware starts. Most likely cause:
+**Flash Mode QIO** (use DIO). Retest on that setup is pending (§9).
+
+Compile warnings `EEPROM_GAS_..._TC_OFFSET = 999 … truncated` are known and
+harmless (old unused settings).
+
+## 3. Folder layout
 
 ```
 M30/M30_EC_v1.0.0b2/
@@ -56,7 +67,7 @@ M30/M30_EC_v1.0.0b2/
   inc/sensors/          one profile per sensor + EC_TEMPLATE.h
 ```
 
-## 3. Versions — how the numbering works
+## 4. Versions — how the numbering works
 
 Format: **`MAJOR.MINOR.PATCH`**, plus **`-beta.N`** while not yet verified on
 hardware. Example: `1.0.0-beta.2` = second test build of version 1.0.0.
@@ -97,7 +108,7 @@ defaults and shows `CAL?` instead of using wrong calibration numbers.
 `M30_CH2O_VerK_20260602_beta`); `1.0.0-beta.1` = first multi-sensor build
 (`M30_EC`); `1.0.0-beta.2` = current (`M30_EC_v1.0.0b2`).
 
-## 4. Build modes (`BuildConfig.h` section 2)
+## 5. Build modes (`BuildConfig.h` section 2)
 
 | Mode | Use | Gas reading | Run screen |
 |---|---|---|---|
@@ -112,7 +123,7 @@ DEV builds print a compile warning — never ship them. Any other
 / applied span gas), `SIM FAULT` / `SIM OK` (dead sensor / back to normal),
 `SIM STATUS`.
 
-## 5. Supported sensors (`BuildConfig.h` section 1)
+## 6. Supported sensors (`BuildConfig.h` section 1)
 
 | ID | `SENSOR_PROFILE` | Gas | Range | OVER above | Decimals | ADC gain | Signal | Cal gas values |
 |---|---|---|---|---|---|---|---|---|
@@ -142,13 +153,13 @@ DEV builds print a compile warning — never ship them. Any other
   reject a span that moves the wrong way. "Rises/falls" are set from the
   chemistry and still need confirming on this board.
 - Nominal zero and sensitivity are **TBD for all 21** — fill them in the
-  profile files to enable the sensitivity check (§6).
+  profile files to enable the sensitivity check (§7).
 - O2 alarms: **High = 23.5 % (enrichment)**, **Low = 19.5 % (deficiency)**.
 - ⚠ H2S 2000 ppm shows OVER above 1100 ppm (profile "display cap") — confirm.
 - **Adding a sensor:** copy `inc/sensors/EC_TEMPLATE.h` and follow the
   checklist in it (new ID at the end of the list, never reuse IDs; raise MINOR).
 
-## 6. Calibration — what the unit checks
+## 7. Calibration — what the unit checks
 
 `CAL FAILED` / `ZERO FAILED` show the reason underneath:
 
@@ -164,7 +175,7 @@ DEV builds print a compile warning — never ship them. Any other
 Run screen: `CAL?` = not calibrated, `FAULT` = sensor/ADC fault (no gas
 alarms), `OVER` = above range (still alarms).
 
-## 7. Feature switches & rollback (`BuildConfig.h` section 3)
+## 8. Feature switches & rollback (`BuildConfig.h` section 3)
 
 | Switch | 1 (default) | 0 (original behaviour) |
 |---|---|---|
@@ -172,8 +183,11 @@ alarms), `OVER` = above range (still alarms).
 | `FEATURE_HOLD_TO_SCROLL` | hold DOWN scrolls Hour/Minute (`HOLD_SCROLL_*` set the speed) | one step per press |
 | `FEATURE_NEW_FOOTER_LABELS` | footer `SKIP · SAVE · ▼` | `MENU · SET · OPTION` |
 
-## 8. Open issues / to do
+## 9. Open issues / to do
 
+- **Reboot loop after upload on a tester's setup (2026-12-02)** — settings
+  differed from §2 (QIO / 80MHz / Huge APP). Waiting for a retest with the
+  §2 settings; if it still loops, get a "Verbose" log.
 1. **Verify on a real unit** (DEV first, then PROD), then release **1.0.0**
    and merge into `main`.
 2. Confirm signal direction for **HCl, HF, O2, LEL** — until then O2 and LEL
@@ -192,6 +206,9 @@ alarms), `OVER` = above range (still alarms).
 
 ### 1.0.0-beta.2 — 2026-11-26
 
+- README §2 **Upload settings**: known-good Arduino IDE Tools settings
+  (ESP32 package 1.0.3, DIO, 40MHz, No OTA 2MB/2MB) next to a failing
+  setup, differences in bold.
 - PCB named **M30-01-REV K** (was "VerK") in the firmware identity and
   this README.
 - **DEMO build mode removed** (random-reading trade-show mode). Build modes
