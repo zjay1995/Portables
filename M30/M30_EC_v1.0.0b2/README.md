@@ -16,7 +16,25 @@ number are all set in **one file: `BuildConfig.h`**.
 
 ## 1. Quick start
 
-1. Open `M30_EC_v1.0.0b2.ino` in the Arduino IDE (ESP32 board).
+1. Open `M30_EC_v1.0.0b2.ino` in the Arduino IDE and set **Tools** exactly
+   as below (known-good on M30-01-REV K):
+
+   | Tools setting | Value |
+   |---|---|
+   | Board | ESP32 Dev Module |
+   | Upload Speed | 921600 (try 460800 if upload fails) |
+   | CPU Frequency | 240MHz (WiFi/BT) |
+   | **Flash Frequency** | **40MHz** |
+   | **Flash Mode** | **DIO** |
+   | Flash Size | 4MB (32Mb) |
+   | **Partition Scheme** | **No OTA (2MB APP/2MB SPIFFS)** |
+   | Core Debug Level | None (use "Verbose" when chasing a crash) |
+   | PSRAM | Disabled |
+
+   Flash Mode **QIO** / 80MHz can make the board reboot in a loop right
+   after upload (serial shows `rst:0x3 (SW_RESET)` repeating and the display
+   stays blank) — use DIO / 40MHz. Compile warnings about
+   `EEPROM_GAS_..._TC_OFFSET = 999` are known and harmless.
 2. Open the `BuildConfig.h` tab and set:
    - **Section 1** `SENSOR_PROFILE` — the fitted sensor (table in §5).
    - **Section 2** `BUILD_MODE` — `BUILD_PROD` or `BUILD_DEV` (§4).
