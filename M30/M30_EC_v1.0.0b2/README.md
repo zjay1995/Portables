@@ -21,6 +21,7 @@ number are all set in **one file: `BuildConfig.h`**.
 
    | Tools setting | Value |
    |---|---|
+   | **ESP32 board package** | **esp32 by Espressif 1.0.3** (Boards Manager) — do **not** update to 2.x/3.x |
    | Board | ESP32 Dev Module |
    | Upload Speed | 921600 (try 460800 if upload fails) |
    | CPU Frequency | 240MHz (WiFi/BT) |
